@@ -1,6 +1,7 @@
 // Lagoon top bar: full width, with floating applets. On the left, the launcher (App Grid if
-// installed, else Plasma's), the virtual desktops, the active app's name and the global menu; in the middle, Teal
-// Pill, which comes with Lagoon; on the right, the system tray and the clock.
+// installed, else Plasma's), the active app's name and the global menu; in the middle, Teal Pill,
+// which comes with Lagoon (Spotify's alone where Spotify is installed); on the right, the system
+// tray and the clock.
 var has = function (type) { return knownWidgetTypes.indexOf(type) >= 0; };
 
 var panel = new Panel
@@ -30,8 +31,6 @@ if (has("dev.xarbit.appgrid")) {
     launcher.writeConfig("global", "Alt+F1")
 }
 
-panel.addWidget("org.kde.plasma.pager")
-panel.addWidget("org.kde.plasma.marginsseparator")
 // the active app's name, in bold, then its menus
 if (has("com.github.elomkdn.lagoon.title")) {
     panel.addWidget("com.github.elomkdn.lagoon.title")
@@ -39,7 +38,11 @@ if (has("com.github.elomkdn.lagoon.title")) {
 panel.addWidget("org.kde.plasma.appmenu")
 panel.addWidget("org.kde.plasma.panelspacer")
 if (has("com.github.elomkdn.tealpill")) {
-    panel.addWidget("com.github.elomkdn.tealpill")
+    var pill = panel.addWidget("com.github.elomkdn.tealpill")
+    if (applicationExists("spotify.desktop")) {
+        pill.currentConfigGroup = ["General"]
+        pill.writeConfig("players", "Spotify")
+    }
 }
 panel.addWidget("org.kde.plasma.panelspacer")
 
