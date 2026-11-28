@@ -107,10 +107,6 @@ msgstr ""
 msgid "Charger plugged in or out"
 msgstr ""
 
-#: package/contents/ui/config/General.qml:155
-msgid "Copies and downloads in progress"
-msgstr ""
-
 #: package/contents/ui/config/General.qml:171
 msgid "Headphones connecting, with their battery"
 msgstr ""

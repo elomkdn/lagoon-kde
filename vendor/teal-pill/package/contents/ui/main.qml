@@ -93,12 +93,8 @@ PlasmoidItem {
 
     readonly property bool planar: Plasmoid.formFactor !== PlasmaCore.Types.Horizontal && Plasmoid.formFactor !== PlasmaCore.Types.Vertical
 
-    // the transfers' bubble, from its start until it is back in (IslandCompact.qml): when it
-    // was alone, its way back is still seen
-    property bool bubbleHeld: false
-
     Plasmoid.status: hasMedia || Plasmoid.configuration.showWhenNoMedia
-        || activities.flashing || activities.busy || bubbleHeld || cardOpen
+        || activities.flashing || activities.busy || cardOpen
         ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.HiddenStatus
     Plasmoid.icon: "view-media-track"
 
@@ -111,7 +107,7 @@ PlasmoidItem {
     switchWidth: Kirigami.Units.gridUnit * 14
     switchHeight: Kirigami.Units.gridUnit * 14
 
-    // charger, transfers, microphone: what the island shows besides music
+    // charger, microphone, camera: what the island shows besides music
     Activities {
         id: activities
     }

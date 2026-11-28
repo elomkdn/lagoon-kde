@@ -25,7 +25,8 @@ everything in one download.
   [App Grid](https://appgrid.xarbit.dev) (`plasma6-applets-appgrid` in the AUR) if it is
   installed when the layout is applied, Plasma's own otherwise. Under each open app, a bar:
   long for a window on screen, short for a minimized one, teal for the active one, split in
-  two for several windows. To resize the dock, keep its height even (72, 76, 80…): at an odd
+  two for several windows. While an app copies files, a teal tile fills up behind its icon,
+  from left to right. To resize the dock, keep its height even (72, 76, 80…): at an odd
   height, the split falls a pixel off center.
 - **Translucent panels, popups and windows**: the top bar, the dock, popups and tooltips let
   the blurred desktop show through, with smooth rounded corners and no outline. They turn
@@ -137,8 +138,7 @@ bar: an island for every player that speaks MPRIS (Spotify, Elisa, Haruna, mpv, 
 - **What else is going on**: the charger, headphones connecting (with their battery) or the
   power profile changing widen it for a moment; colored signs show while a microphone records
   (peach), a camera is in use (green) or the screen is shared (mauve), with the app's name
-  in the tooltip and the card, and when the system was started from a snapshot (yellow);
-  copies and downloads get a bubble of their own, their progress around it.
+  in the tooltip and the card, and when the system was started from a snapshot (yellow).
 
 Its settings (right-click the pill, *Configure Teal Pill…*) choose the players to follow,
 and these activities. It is also available on its own, for other themes.

@@ -22,9 +22,6 @@
     <entry name="showCharger" type="Bool">
       <default>true</default>
     </entry>
-    <entry name="showTransfers" type="Bool">
-      <default>true</default>
-    </entry>
     <entry name="showBluetooth" type="Bool">
       <default>true</default>
     </entry>

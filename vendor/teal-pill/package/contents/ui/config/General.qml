@@ -13,7 +13,6 @@ KCM.SimpleKCM {
     property alias cfg_alwaysShowTitle: alwaysShowTitle.checked
     property alias cfg_tintFromCover: tintFromCover.checked
     property alias cfg_showCharger: showCharger.checked
-    property alias cfg_showTransfers: showTransfers.checked
     property alias cfg_showBluetooth: showBluetooth.checked
     property alias cfg_showPowerProfile: showPowerProfile.checked
     property alias cfg_showSnapshot: showSnapshot.checked
@@ -136,10 +135,6 @@ KCM.SimpleKCM {
             id: showCharger
             Kirigami.FormData.label: i18n("In the island:")
             text: i18n("Charger plugged in or out")
-        }
-        QQC2.CheckBox {
-            id: showTransfers
-            text: i18n("Copies and downloads in progress")
         }
         QQC2.CheckBox {
             id: showBluetooth

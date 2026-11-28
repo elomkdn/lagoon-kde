@@ -2,13 +2,12 @@ import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.plasma.private.volume as Volume
 import org.kde.plasma.plasma5support as Plasma5Support
-import org.kde.notificationmanager as NotificationManager
 import "../code/catppuccin.js" as Catppuccin
 import "../code/sensors.js" as Sensors
 
 // What else the island shows, besides music: a passing
 // event (the charger, headphones, the power profile) takes the pill for a moment, and lasting
-// ones (transfers, a microphone, a camera, a shared screen, a snapshot) sit beside the music.
+// ones (a microphone, a camera, a shared screen, a snapshot) sit beside the music.
 // The microphone, the camera and the screen are always told, and by whom; the others can be
 // turned off. Volume and brightness are left to Plasma's own pop-ups.
 //
@@ -20,12 +19,10 @@ QtObject {
     property var flash: null
     readonly property bool flashing: flash !== null
 
-    readonly property int jobs: Plasmoid.configuration.showTransfers ? jobsModel.activeJobsCount : 0
-    readonly property real jobsProgress: jobsModel.jobsPercentage / 100
     // the apps recording from a microphone, one entry per stream
     property var recordingApps: []
     readonly property bool snapshot: Plasmoid.configuration.showSnapshot && startedFromSnapshot
-    readonly property bool busy: jobs > 0 || inUse.length > 0 || snapshot
+    readonly property bool busy: inUse.length > 0 || snapshot
 
     function names(apps) {
         return Array.from(new Set(apps.filter(x => x))).join(", ");
@@ -262,14 +259,6 @@ QtObject {
             activities.startedFromSnapshot = data.stdout.includes(".snapshots");
             activities.warnOfSnapshot();
         }
-    }
-
-    // --- transfers: copies, downloads, KDE Connect…, as Plasma's notifications follow them ----
-
-    property NotificationManager.Notifications jobsModel: NotificationManager.Notifications {
-        showNotifications: false
-        showJobs: true
-        showExpired: false
     }
 
     // --- the microphone, while an app records -------------------------------------------------

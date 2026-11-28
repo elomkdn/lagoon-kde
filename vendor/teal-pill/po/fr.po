@@ -77,9 +77,6 @@ msgstr "Dans l’île :"
 msgid "Charger plugged in or out"
 msgstr "Chargeur branché ou débranché"
 
-msgid "Copies and downloads in progress"
-msgstr "Copies et téléchargements en cours"
-
 msgid "Headphones connecting, with their battery"
 msgstr "Connexion d’un casque, avec sa batterie"
 
