@@ -122,6 +122,13 @@ remove_lagoon() {
   if [ "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile 2>/dev/null)" = Lagoon.profile ]; then
     kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile --delete
   fi
+  # Cachy-Update's tray style, if Lagoon set it: back to the default blue
+  local au_conf=${XDG_CONFIG_HOME:-$HOME/.config}/arch-update/arch-update.conf
+  local au_state=${XDG_STATE_HOME:-$HOME/.local/state}/arch-update/tray_icon
+  if grep -qs '^# Lagoon: the tray keeps' "$au_conf"; then
+    sed -i '/^# Lagoon: the tray keeps/{N;/\nTrayIconStyle=light$/d}' "$au_conf"
+    [ -f "$au_state" ] && sed -i 's/-light\(-cb\)\?$/-blue\1/' "$au_state"
+  fi
   # the local copies of .desktop files Teal made to name its icons
   # (grep fails when there are none, which must not stop the rest of the cleaning)
   { grep -l '^X-Teal-Icon=true' "$DATA"/applications/*.desktop 2>/dev/null || true; } | xargs -r rm -f

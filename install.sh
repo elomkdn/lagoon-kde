@@ -477,9 +477,27 @@ set_konsole() {
   kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Lagoon.profile
 }
 
+set_update_tray() {
+  # Cachy-Update's tray icon in its default blue style has the name of its launcher, which Teal
+  # draws: the tray would lose CachyOS's logo. Its light style keeps it. A style the user chose
+  # stays; the comment line marks ours for uninstall.sh.
+  $icons && command -v arch-update >/dev/null || return 0
+  local conf=${XDG_CONFIG_HOME:-$HOME/.config}/arch-update/arch-update.conf
+  local state=${XDG_STATE_HOME:-$HOME/.local/state}/arch-update/tray_icon
+  grep -qsE '^[[:space:]]*TrayIconStyle[[:space:]]*=' "$conf" && return 0
+  mkdir -p "$(dirname "$conf")"
+  [ -f "$conf" ] || cp /usr/share/arch-update/config/arch-update.conf.example "$conf" 2>/dev/null || true
+  printf '%s\n' "# Lagoon: the tray keeps CachyOS's logo, which Teal draws over in the blue style" \
+    'TrayIconStyle=light' >> "$conf"
+  # the running tray follows its state file
+  [ -f "$state" ] && sed -i 's/-blue\(-cb\)\?$/-light\1/' "$state"
+  return 0
+}
+
 apply_lagoon() {
   set_lock_screen
   set_konsole
+  set_update_tray
   # from a neutral folder: given a name that is also a folder where it runs (the release
   # archive's "Lagoon", for ./Lagoon/install.sh), Plasma would take that folder for the theme
   if [ "$layout" = yes ]; then
