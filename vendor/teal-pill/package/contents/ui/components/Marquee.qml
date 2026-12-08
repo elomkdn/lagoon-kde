@@ -11,18 +11,18 @@ Item {
     property alias horizontalAlignment: label.horizontalAlignment
     property bool scrolling: false
 
-    readonly property bool overflows: label.implicitWidth > width + 1
+    readonly property bool overflows: implicitWidth > width
     readonly property int gap: 32
 
-    implicitWidth: label.implicitWidth
+    implicitWidth: Math.ceil(label.implicitWidth)
     implicitHeight: label.implicitHeight
     clip: true
 
     PlasmaComponents3.Label {
         id: label
         anchors.verticalCenter: parent.verticalCenter
-        width: running ? implicitWidth : marquee.width
-        elide: running ? Text.ElideNone : Text.ElideRight
+        width: running ? marquee.implicitWidth : marquee.width
+        elide: marquee.scrolling ? Text.ElideNone : Text.ElideRight
         textFormat: Text.PlainText
         maximumLineCount: 1
         readonly property bool running: marquee.scrolling && marquee.overflows

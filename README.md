@@ -135,9 +135,11 @@ bar: an island for every player that speaks MPRIS (Spotify, Elisa, Haruna, mpv, 
 - **The card**, on click: it comes out just under the pill, with the cover, the song, its
   progress between the times, previous, play/pause and next, a button that opens the player,
   and synced lyrics. With several players open, each one is there to pick.
-- **Optional lyrics and credits**: show the current lyric line in the pill or look up missing
-  featured artists on MusicBrainz. Both settings are off by default. Opening lyrics in the
-  card or enabling panel lyrics looks up the song on lrclib.net.
+- **Artist credits**: the Lagoon top bar looks up missing credits on MusicBrainz by default.
+  When the player lists a single artist, Teal Pill sends the song title and artist to MusicBrainz.
+  You can turn this off in the widget settings.
+- **Panel lyrics** are off by default. Opening lyrics in the card or enabling panel lyrics
+  looks up the song on lrclib.net.
 - **What else is going on**: the charger, headphones connecting (with their battery) or the
   power profile changing widen it for a moment; colored signs show while a microphone records
   (peach), a camera is in use (green) or the screen is shared (mauve), with the app's name

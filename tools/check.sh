@@ -25,6 +25,12 @@ echo "Scripts"
 for f in *.sh tools/*.sh; do bash -n "$f" || bad "$f"; done
 expect "ils se lisent" python3 -I -m py_compile gtk/*.py kvantum/*.py plasma/desktoptheme/*.py wallpapers/*.py tools/*.py
 
+if command -v node >/dev/null; then
+  expect "la barre suit le lecteur actif et complète ses crédits" node tools/test-topbar.js
+else
+  echo "  – test du modèle de barre ignoré (Node.js absent)"
+fi
+
 echo "Construction"
 if DEST="$WORK/rel/share" ./build.sh > "$WORK/build.log" 2>&1; then ok "le thème se construit"; else cat "$WORK/build.log" >&2; bad "la construction"; fi
 python3 -I - "$WORK/rel/share" <<'EOF' && ok "JSON, SVG et QML valides" || bad "un fichier construit n'est pas valide"

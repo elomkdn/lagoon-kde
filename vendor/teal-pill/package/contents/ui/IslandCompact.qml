@@ -159,13 +159,11 @@ MouseArea {
                 id: title
                 Layout.preferredWidth: island.titleRoom
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize * island.textScale
-                font.bold: true
                 horizontalAlignment: overflows ? Text.AlignLeft : Text.AlignHCenter
                 visible: island.titleRoom > 1 && !island.panelLine
                 opacity: island.open ? 1 : 0
-                readonly property var credit: artistCredits.display
-                text: credit.text
-                scrolling: visible && (island.containsMouse || credit.multiple)
+                text: artistCredits.display.text
+                scrolling: visible
                 Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
             }
 
@@ -174,7 +172,8 @@ MouseArea {
                 visible: island.open && island.panelLine.length > 0
                 text: island.panelLine
                 cues: trackLyrics.lines[trackLyrics.current]?.cues ?? []
-                font: title.font
+                font.pointSize: title.font.pointSize
+                font.bold: true
                 playing: root.playing
                 position: trackLyrics.position
                 start: trackLyrics.lines[trackLyrics.current]?.time ?? 0

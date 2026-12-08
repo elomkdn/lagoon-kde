@@ -6,7 +6,7 @@ Item {
 
     required property string text
     required property var cues
-    required property font font
+    property alias font: label.font
     required property bool playing
     required property real position
     required property real start
@@ -70,7 +70,6 @@ Item {
         readonly property real overflow: Math.max(0, implicitWidth - lyric.width)
         x: overflow ? -overflow * (effectiveHorizontalAlignment === Text.AlignRight ? 1 - lyric.progress : lyric.progress)
                     : (lyric.width - implicitWidth) / 2
-        font: lyric.font
         textFormat: Text.StyledText
         text: {
             const sung = lyric.escaped(lyric.text.slice(0, lyric.litLength));

@@ -38,7 +38,9 @@ if (has("com.github.elomkdn.lagoon.title")) {
 panel.addWidget("org.kde.plasma.appmenu")
 panel.addWidget("org.kde.plasma.panelspacer")
 if (has("com.github.elomkdn.tealpill")) {
-    panel.addWidget("com.github.elomkdn.tealpill")
+    var pill = panel.addWidget("com.github.elomkdn.tealpill")
+    pill.currentConfigGroup = ["General"]
+    pill.writeConfig("lookupArtistCredits", true)
 }
 panel.addWidget("org.kde.plasma.panelspacer")
 
