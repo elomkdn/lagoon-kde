@@ -25,8 +25,13 @@ MouseArea {
     // nearly the panel's height, whatever it is: a thin bar must not make a tiny pill
     readonly property real pillHeight: Math.max(Kirigami.Units.iconSizes.small + 6, height - 4)
     readonly property real coverSize: pillHeight - 6
-    readonly property bool open: hasMedia && !flashing && (containsMouse || Plasmoid.configuration.alwaysShowTitle)
-    readonly property real titleRoom: open ? Math.min(title.implicitWidth, Kirigami.Units.gridUnit * 12) : 0
+    readonly property string panelLine: root.panelLyricsEnabled ? trackLyrics.currentLine : ""
+    readonly property bool showingLyrics: root.panelLyricsEnabled && trackLyrics.synced
+    readonly property bool open: hasMedia && !flashing && (showingLyrics || containsMouse || Plasmoid.configuration.alwaysShowTitle)
+    // A 32 px panel is the reference size for the standard Plasma font.
+    readonly property real textScale: (pillHeight + 4) / 32
+    readonly property real titleLimit: Kirigami.Units.gridUnit * 12 * Math.max(1, textScale)
+    readonly property real titleRoom: open ? (showingLyrics ? titleLimit : Math.min(title.implicitWidth, titleLimit)) : 0
     readonly property bool hasSigns: activities.inUse.length > 0 || activities.snapshot
     readonly property bool showPill: hasMedia || flashing || hasSigns || root.cardOpen || Plasmoid.configuration.showWhenNoMedia
 
@@ -133,22 +138,47 @@ MouseArea {
                 }
             }
 
-            Kirigami.Icon {
-                Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                Layout.leftMargin: 4
+            Item {
+                Layout.preferredWidth: island.coverSize
+                Layout.preferredHeight: island.coverSize
                 visible: !island.hasMedia && !island.hasSigns
-                source: "view-media-track"
+
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    // the row sits 5px left of the pill's center (3px margin on the left, 13px of
+                    // padding on the right): move the lone icon back
+                    anchors.horizontalCenterOffset: 5
+                    width: Math.round(parent.width * 0.7)
+                    height: width
+                    source: "view-media-track"
+                    fallback: "audio-x-generic"
+                }
             }
 
             Marquee {
                 id: title
                 Layout.preferredWidth: island.titleRoom
-                visible: island.titleRoom > 1
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * island.textScale
+                font.bold: true
+                horizontalAlignment: overflows ? Text.AlignLeft : Text.AlignHCenter
+                visible: island.titleRoom > 1 && !island.panelLine
                 opacity: island.open ? 1 : 0
-                text: [player.title, player.artists].filter(x => x).join(" · ")
-                scrolling: island.containsMouse
+                readonly property var credit: artistCredits.display
+                text: credit.text
+                scrolling: visible && (island.containsMouse || credit.multiple)
                 Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
+            }
+
+            PanelLyric {
+                Layout.preferredWidth: island.titleLimit
+                visible: island.open && island.panelLine.length > 0
+                text: island.panelLine
+                cues: trackLyrics.lines[trackLyrics.current]?.cues ?? []
+                font: title.font
+                playing: root.playing
+                position: trackLyrics.position
+                start: trackLyrics.lines[trackLyrics.current]?.time ?? 0
+                end: trackLyrics.lines[trackLyrics.current + 1]?.time ?? trackLyrics.seconds
             }
 
             PlayingBars {

@@ -8,6 +8,7 @@ Item {
     property alias text: label.text
     property alias font: label.font
     property alias color: label.color
+    property alias horizontalAlignment: label.horizontalAlignment
     property bool scrolling: false
 
     readonly property bool overflows: label.implicitWidth > width + 1

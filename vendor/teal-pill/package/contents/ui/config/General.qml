@@ -11,6 +11,8 @@ KCM.SimpleKCM {
     property string cfg_players
     property alias cfg_showWhenNoMedia: showWhenNoMedia.checked
     property alias cfg_alwaysShowTitle: alwaysShowTitle.checked
+    property alias cfg_lookupArtistCredits: lookupArtistCredits.checked
+    property alias cfg_showPanelLyrics: showPanelLyrics.checked
     property alias cfg_tintFromCover: tintFromCover.checked
     property alias cfg_showCharger: showCharger.checked
     property alias cfg_showBluetooth: showBluetooth.checked
@@ -115,14 +117,23 @@ KCM.SimpleKCM {
         }
 
         QQC2.CheckBox {
+            id: lookupArtistCredits
+            text: i18n("Look up missing artists on MusicBrainz using the song title and artist")
+        }
+
+        QQC2.CheckBox {
             id: tintFromCover
             Kirigami.FormData.label: i18n("Colors:")
             text: i18n("Take the accent from the cover")
         }
 
-        QQC2.Label {
+        QQC2.CheckBox {
+            id: showPanelLyrics
             Kirigami.FormData.label: i18n("Lyrics:")
-            text: i18n("From lrclib.net, a free database: the title and artist of the song you open them for are sent to it.")
+            text: i18n("Show synchronized lyrics in the panel")
+        }
+        QQC2.Label {
+            text: i18n("Opening lyrics or enabling panel lyrics sends the song title and artist to lrclib.net.")
             font: Kirigami.Theme.smallFont
             opacity: 0.7
             wrapMode: Text.WordWrap

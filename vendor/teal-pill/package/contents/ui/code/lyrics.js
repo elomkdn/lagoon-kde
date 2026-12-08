@@ -1,24 +1,48 @@
 .pragma library
 
 // Lyrics from lrclib.net, a free and open database of synced lyrics. Only asked for when
-// the lyrics are turned on in the settings and opened: the requests carry the track's title
+// the card requests lyrics or panel lyrics are enabled: the requests carry the track's title
 // and artist. Its search finds what its exact lookup misses: another album, a remaster, a
 // video's title; the length keeps the right recording among the results.
 
 const cache = {};
 
-// "[01:02.50] line" -> [{ time: 62.5, text: "line" }], in order
+// Enhanced LRC adds <mm:ss.xx> before each timed fragment. Keep character
+// boundaries so punctuation, spaces and syllables are displayed as supplied.
+function parseLine(content, start) {
+    const tags = /<(\d+):(\d+(?:\.\d+)?)>/g;
+    const cues = [];
+    let text = "", last = 0, valid = true;
+    let match;
+    while ((match = tags.exec(content)) !== null) {
+        text += content.slice(last, match.index);
+        const offset = Number(match[1]) * 60 + Number(match[2]) - start;
+        if (offset < 0 || (cues.length && offset < cues[cues.length - 1].offset)) {
+            valid = false;
+        }
+        cues.push({ offset, index: text.length });
+        last = tags.lastIndex;
+    }
+    text += content.slice(last);
+    return { text, cues: valid ? cues.filter(cue => cue.index < text.length) : [] };
+}
+
 function parse(lrc) {
     const lines = [];
     for (const raw of String(lrc).split("\n")) {
-        const stamps = raw.match(/\[(\d+):(\d+(?:\.\d+)?)\]/g);
-        if (!stamps) {
+        const stamps = [];
+        const lineTags = /\[(\d+):(\d+(?:\.\d+)?)\]/g;
+        let match;
+        while ((match = lineTags.exec(raw)) !== null) {
+            stamps.push(Number(match[1]) * 60 + Number(match[2]));
+        }
+        if (!stamps.length) {
             continue;
         }
-        const text = raw.replace(/\[[^\]]*\]/g, "").trim();
-        for (const stamp of stamps) {
-            const m = stamp.match(/\[(\d+):(\d+(?:\.\d+)?)\]/);
-            lines.push({ time: parseInt(m[1]) * 60 + parseFloat(m[2]), text: text });
+        const content = raw.replace(/\[[^\]]*\]/g, "").trim();
+        const line = parseLine(content, stamps[0]);
+        for (const time of stamps) {
+            lines.push({ time, text: line.text, cues: line.cues });
         }
     }
     return lines.sort((a, b) => a.time - b.time);

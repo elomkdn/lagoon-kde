@@ -83,15 +83,15 @@ Item {
 
                 Marquee {
                     Layout.fillWidth: true
-                    text: root.hasMedia ? player.title : i18n("Nothing playing")
+                    text: root.hasMedia ? artistCredits.display.track : i18n("Nothing playing")
                     font.weight: Font.DemiBold
                     scrolling: titleHover.hovered
                     HoverHandler { id: titleHover }
                 }
                 Marquee {
                     Layout.fillWidth: true
-                    visible: player.artists
-                    text: player.artists
+                    visible: artistCredits.display.artists.length > 0
+                    text: artistCredits.display.artists
                     opacity: 0.65
                     scrolling: artistHover.hovered
                     HoverHandler { id: artistHover }
@@ -262,12 +262,13 @@ Item {
             visible: card.showLyrics
             opacity: card.showLyrics ? 1 : 0
             transform: Translate { id: rise }
-            // left open, they are only asked for again once the card is back
-            active: card.lyricsWanted && (root.cardOpen || root.planar)
-            artist: player.artists
-            title: player.title
-            seconds: root.length / 1000000
-            position: root.position / 1000000
+            model: trackLyrics
+            Binding {
+                target: root
+                property: "cardLyricsRequested"
+                when: card.lyricsWanted && (root.cardOpen || root.planar)
+                value: true
+            }
             accent: root.accent
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
         }

@@ -21,7 +21,7 @@ everything in one download.
 - **Layout**: a top bar and a floating dock, with System Settings, the terminal, your browser
   and your file manager, and Shelly or CachyOS's package installer where one is installed. On the left of
   the top bar, the active app's name in bold, then its menus; the window's title is in its
-  tooltip. In the middle, [Teal Pill](#teal-pill), included, Spotify's alone where Spotify is installed. Its launcher is
+  tooltip. In the middle, [Teal Pill](#teal-pill), included, follows the player that is playing. Its launcher is
   [App Grid](https://appgrid.xarbit.dev) (`plasma6-applets-appgrid` in the AUR) if it is
   installed when the layout is applied, Plasma's own otherwise. Under each open app, a bar:
   long for a window on screen, short for a minimized one, teal for the active one, split in
@@ -134,8 +134,10 @@ bar: an island for every player that speaks MPRIS (Spotify, Elisa, Haruna, mpv, 
   mouse's back and forward buttons skip.
 - **The card**, on click: it comes out just under the pill, with the cover, the song, its
   progress between the times, previous, play/pause and next, a button that opens the player,
-  and synced lyrics (from lrclib.net, only asked for when you open them). With several
-  players open, each one is there to pick.
+  and synced lyrics. With several players open, each one is there to pick.
+- **Optional lyrics and credits**: show the current lyric line in the pill or look up missing
+  featured artists on MusicBrainz. Both settings are off by default. Opening lyrics in the
+  card or enabling panel lyrics looks up the song on lrclib.net.
 - **What else is going on**: the charger, headphones connecting (with their battery) or the
   power profile changing widen it for a moment; colored signs show while a microphone records
   (peach), a camera is in use (green) or the screen is shared (mauve), with the app's name

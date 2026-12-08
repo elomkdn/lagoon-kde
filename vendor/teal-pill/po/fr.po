@@ -59,8 +59,14 @@ msgstr "Prendre l’accent de la pochette"
 msgid "Lyrics:"
 msgstr "Paroles :"
 
-msgid "From lrclib.net, a free database: the title and artist of the song you open them for are sent to it."
-msgstr "Depuis lrclib.net, une base libre : le titre et l’artiste du morceau dont vous ouvrez les paroles lui sont envoyés."
+msgid "Look up missing artists on MusicBrainz using the song title and artist"
+msgstr "Rechercher les artistes manquants sur MusicBrainz à partir du titre et de l’artiste"
+
+msgid "Show synchronized lyrics in the panel"
+msgstr "Afficher les paroles synchronisées dans le panneau"
+
+msgid "Opening lyrics or enabling panel lyrics sends the song title and artist to lrclib.net."
+msgstr "Ouvrir les paroles ou les activer dans le panneau envoie le titre et l’artiste du morceau à lrclib.net."
 
 msgid "Hide the lyrics"
 msgstr "Masquer les paroles"

@@ -6,6 +6,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.mpris as Mpris
 import "code/catppuccin.js" as Catppuccin
 import "activities"
+import "components"
 
 PlasmoidItem {
     id: root
@@ -118,6 +119,32 @@ PlasmoidItem {
             const names = Plasmoid.configuration.players.split(",").map(x => x.trim()).filter(x => x);
             return names.length ? names : null;
         }
+    }
+
+    ArtistCredits {
+        id: artistCredits
+        enabled: Plasmoid.configuration.lookupArtistCredits && root.hasMedia
+        title: player.title
+        artists: player.artists
+        seconds: root.length / 1000000
+    }
+
+    readonly property bool panelLyricsEnabled: !planar && Plasmoid.configuration.showPanelLyrics
+    property bool cardLyricsRequested: false
+    onCardLyricsRequestedChanged: {
+        if (cardLyricsRequested && trackLyrics.state_ === "error") {
+            trackLyrics.retries = 0;
+            trackLyrics.load();
+        }
+    }
+
+    LyricsModel {
+        id: trackLyrics
+        active: (root.panelLyricsEnabled && root.hasMedia) || root.cardLyricsRequested
+        artist: player.artists
+        title: player.title
+        seconds: root.length / 1000000
+        position: root.position / 1000000
     }
 
     // the cover, drawn at 12 x 12 px to read its colors (Kirigami's ImageColors crashed the

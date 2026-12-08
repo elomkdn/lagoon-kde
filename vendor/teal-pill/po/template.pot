@@ -94,9 +94,13 @@ msgid "Lyrics:"
 msgstr ""
 
 #: package/contents/ui/config/General.qml:139
-msgid ""
-"From lrclib.net, a free database: the title and artist of the song you open "
-"them for are sent to it."
+msgid "Look up missing artists on MusicBrainz using the song title and artist"
+msgstr ""
+
+msgid "Show synchronized lyrics in the panel"
+msgstr ""
+
+msgid "Opening lyrics or enabling panel lyrics sends the song title and artist to lrclib.net."
 msgstr ""
 
 #: package/contents/ui/config/General.qml:150
