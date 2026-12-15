@@ -35,16 +35,16 @@ ButtonOverrideColorsActiveMenu={"OutlineHover":["TitleBarBackgroundAuto"],"Outli
 ButtonOverrideColorsActiveMinimize={"BackgroundHover":["NeutralText"],"BackgroundNormal":["NeutralText"],"BackgroundPress":["NeutralText"],"IconHover":[0,0,0],"IconNormal":[0,0,0],"IconPress":[0,0,0],"OutlineHover":["TitleBarBackgroundAuto"],"OutlineNormal":["TitleBarBackgroundAuto"],"OutlinePress":["TitleBarBackgroundAuto"]}
 ButtonOverrideColorsActiveOnAllDesktops={"OutlineHover":["TitleBarBackgroundAuto"],"OutlineNormal":["TitleBarBackgroundAuto"],"OutlinePress":["TitleBarBackgroundAuto"]}
 ButtonOverrideColorsActiveShade={"OutlineHover":["TitleBarBackgroundAuto"],"OutlineNormal":["TitleBarBackgroundAuto"],"OutlinePress":["TitleBarBackgroundAuto"]}
-ButtonOverrideColorsInactiveApplicationMenu={"BackgroundNormal":["TitleBarTextAuto",8],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
-ButtonOverrideColorsInactiveClose={"BackgroundNormal":["TitleBarTextAuto",8],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
-ButtonOverrideColorsInactiveContextHelp={"BackgroundNormal":["TitleBarTextAuto",8],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
-ButtonOverrideColorsInactiveKeepAbove={"BackgroundHover":["TitleBarTextAuto",8],"BackgroundNormal":["TitleBarTextAuto",8],"BackgroundPress":[203,166,247],"IconHover":[0,0,0,0],"IconPress":[0,0,0],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
-ButtonOverrideColorsInactiveKeepBelow={"BackgroundNormal":["TitleBarTextAuto",8],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
-ButtonOverrideColorsInactiveMaximize={"BackgroundNormal":["TitleBarTextAuto",8],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
-ButtonOverrideColorsInactiveMenu={"BackgroundNormal":["TitleBarTextAuto",8],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
-ButtonOverrideColorsInactiveMinimize={"BackgroundNormal":["TitleBarTextAuto",8],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
-ButtonOverrideColorsInactiveOnAllDesktops={"BackgroundNormal":["TitleBarTextAuto",8],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
-ButtonOverrideColorsInactiveShade={"BackgroundNormal":["TitleBarTextAuto",8],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveApplicationMenu={"BackgroundNormal":["TitleBarTextAuto",19],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveClose={"BackgroundNormal":["TitleBarTextAuto",19],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveContextHelp={"BackgroundNormal":["TitleBarTextAuto",19],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveKeepAbove={"BackgroundHover":["TitleBarTextAuto",19],"BackgroundNormal":["TitleBarTextAuto",19],"BackgroundPress":[203,166,247],"IconHover":[0,0,0,0],"IconPress":[0,0,0],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveKeepBelow={"BackgroundNormal":["TitleBarTextAuto",19],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveMaximize={"BackgroundNormal":["TitleBarTextAuto",19],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveMenu={"BackgroundNormal":["TitleBarTextAuto",19],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveMinimize={"BackgroundNormal":["TitleBarTextAuto",19],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveOnAllDesktops={"BackgroundNormal":["TitleBarTextAuto",19],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
+ButtonOverrideColorsInactiveShade={"BackgroundNormal":["TitleBarTextAuto",19],"OutlineHover":[10,0,0,0],"OutlineNormal":[10,0,0,0],"OutlinePress":[10,0,0,0]}
 ButtonOverrideColorsLockStatesActive=["OutlineNormal","OutlineHover","OutlinePress"]
 ButtonOverrideColorsLockStatesInactive=["BackgroundNormal","OutlineNormal","OutlineHover","OutlinePress"]
 CloseButtonIconColorActive=AsSelected
@@ -65,7 +65,7 @@ LockFullHeightButtonSpacingLeftRight=true
 [TitleBarOpacity]
 OpaqueMaximizedTitleBars=false
 TitleBarOpacityActive=80
-TitleBarOpacityInactive=80
+TitleBarOpacityInactive=88
 
 [TitleBarSpacing]
 PercentMaximizedTopBottomMargins=100

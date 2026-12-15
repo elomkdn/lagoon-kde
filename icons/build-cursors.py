@@ -13,7 +13,7 @@ depuis ces mêmes SVG, pour X11 et XWayland), avec les alias de Catppuccin en li
 Nécessite rsvg-convert (librsvg) ; aucun module Python à installer.
 """
 import json, os, re, stat, struct, subprocess, sys, zipfile, zlib
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = "catppuccin-mocha-teal-cursors/"
 TEAL, BASE, BLACK = "#94e2d5", "#1e1e2e", "#000"
@@ -215,7 +215,7 @@ def main(archive, theme):
         plan.append((cursor, frames))
         jobs += [(path, size * 4 // 3) for path, _ in frames for size in SIZES]
 
-    with ProcessPoolExecutor() as pool:
+    with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
         pixels = dict(zip(jobs, pool.map(render, jobs, chunksize=8)))
     for cursor, frames in plan:
         images = []

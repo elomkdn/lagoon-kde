@@ -106,18 +106,21 @@ done
 python3 -I "$HERE/wallpapers/make-wallpaper.py" "$HERE/wallpapers/cachyos-logo.svg" \
   "$WP/contents/screenshot.png" 400 250
 
-# --- Le même sans le logo, « Waves » : pour l'écran de verrouillage, qui le floute derrière
-# l'avatar et le mot de passe ---
-WAVES=$DATA/wallpapers/Lagoon-Waves
-rm -rf "$WAVES"
-mkdir -p "$WAVES/contents/images"
-cp "$HERE/wallpapers/Lagoon-Waves/metadata.json" "$WAVES/"
-for size in $SIZES; do
-  python3 -I "$HERE/wallpapers/make-wallpaper.py" "$HERE/wallpapers/cachyos-logo.svg" \
-    "$WAVES/contents/images/$size.png" "${size%x*}" "${size#*x}" --no-logo
+# Two quiet, logo-free variants. Reuse Waves for the splash below.
+for variant in Waves OLED; do
+  wp=$DATA/wallpapers/Lagoon-$variant
+  rm -rf "$wp"
+  mkdir -p "$wp/contents/images"
+  cp "$HERE/wallpapers/Lagoon-$variant/metadata.json" "$wp/"
+  options=(--no-logo)
+  if [ "$variant" = OLED ]; then options+=(--oled); fi
+  for size in $SIZES 400x250; do
+    image=$wp/contents/images/$size.png
+    if [ "$size" = 400x250 ]; then image=$wp/contents/screenshot.png; fi
+    python3 -I "$HERE/wallpapers/make-wallpaper.py" "$HERE/wallpapers/cachyos-logo.svg" \
+      "$image" "${size%x*}" "${size#*x}" "${options[@]}"
+  done
 done
-python3 -I "$HERE/wallpapers/make-wallpaper.py" "$HERE/wallpapers/cachyos-logo.svg" \
-  "$WAVES/contents/screenshot.png" 400 250 --no-logo
 
 # --- Konsole : le jeu de couleurs Mocha du terminal et un profil qui le prend (install.sh n'en
 # fait le profil par défaut que si l'utilisateur n'en a pas choisi un) ---
@@ -126,7 +129,8 @@ cp "$HERE/konsole/Lagoon.colorscheme" "$HERE/konsole/Lagoon.profile" "$DATA/kons
 
 # --- Jeu de couleurs ---
 mkdir -p "$(dirname "$COLORS")"
-sed -e 's/^Name=.*/Name=Lagoon/' "$SRC_CATPPUCCIN/CatppuccinMochaTeal.colors" > "$COLORS"
+# An inactive window should still be readable beside the active one.
+sed -e 's/^Name=.*/Name=Lagoon/' -e '/^\[ColorEffects:Inactive\]/,/^$/s/^ColorAmount=.*/ColorAmount=0.24/' "$SRC_CATPPUCCIN/CatppuccinMochaTeal.colors" > "$COLORS"
 
 # --- Décoration de fenêtres : Catppuccin Mocha Classic (Aurorae, MIT) ---
 mkdir -p "$DATA/aurorae/themes"
@@ -151,8 +155,7 @@ mkdir -p "$c/splash/images"
 # fond du splash : le fond d'écran sans logo, dans les mêmes tailles, pour que les vagues
 # coïncident aussi avec le bureau quel que soit le format de l'écran
 for size in $SIZES; do
-  python3 -I "$HERE/wallpapers/make-wallpaper.py" "$HERE/wallpapers/cachyos-logo.svg" \
-    "$c/splash/images/background-$size.png" "${size%x*}" "${size#*x}" --no-logo
+  cp "$DATA/wallpapers/Lagoon-Waves/contents/images/$size.png" "$c/splash/images/background-$size.png"
 done
 sizes_js=$(printf '"%s", ' $SIZES)
 sed -i "s|@BACKGROUND_SIZES@|[${sizes_js%, }]|" "$c/splash/Splash.qml"

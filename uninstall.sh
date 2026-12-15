@@ -4,7 +4,7 @@
 # icons, and the settings install.sh made (libadwaita's line, Flatpak's access to the themes,
 # Kvantum's choice, Klassy's configuration, Firefox's dots). What was there before Lagoon (the
 # same cursors or decoration, a Kvantum or Klassy configuration) stays or comes back.
-# If Lagoon is in use, Plasma goes back to Breeze Dark first; your panels stay.
+# Journaled installs restore the previous theme. Legacy installs use Breeze Dark.
 #
 # usage: ./uninstall.sh
 set -euo pipefail
@@ -13,6 +13,19 @@ HERE=$(dirname "$(realpath "$0")")
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
 THEME=Lagoon
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/lagoon
+if [[ -d $STATE ]]; then
+  exec 9<"$STATE"
+  flock -n 9 || { echo "An installation is running." >&2; exit 1; }
+  if [[ -d $STATE/pending ]] || compgen -G "$STATE/version-*" >/dev/null; then
+    exec python3 -I "$HERE/extras/state.py" uninstall
+  fi
+fi
+# Legacy installations have no detailed journal. Avoid removing unrelated themes.
+if [[ ! -f $CONFIG/lagoon/kept ]]; then
+  echo "Lagoon is not installed."
+  exit 0
+fi
 # what install.sh found there before Lagoon, and that stays
 KEPT=$CONFIG/lagoon/kept
 kept() { grep -qsx "$1" "$KEPT"; }
@@ -99,11 +112,10 @@ remove_lagoon() {
   fi
   for part in plasma/look-and-feel/Lagoon plasma/desktoptheme/Lagoon color-schemes/Lagoon.colors \
       themes/$THEME themes/$THEME-KIO wallpapers/Lagoon wallpapers/Lagoon-Glow wallpapers/Lagoon-Waves \
-      konsole/Lagoon.colorscheme konsole/Lagoon.profile icons/Teal-Shell \
+      konsole/Lagoon.colorscheme konsole/Lagoon.profile \
       plasma/layout-templates/com.github.elomkdn.lagoon.dock \
       plasma/layout-templates/com.github.elomkdn.lagoon.topbar \
       plasma/plasmoids/com.github.elomkdn.tealpill plasma/plasmoids/com.github.elomkdn.lagoon.title \
-      icons/Teal icons/Teal-Papirus icons/Teal-Settings \
       icons/hicolor/scalable/apps/lagoon-launcher.svg icons/Teal-cursors; do
     rm -rf "${DATA:?}/$part"
   done
@@ -116,8 +128,12 @@ remove_lagoon() {
   fi
   kept aurorae || rm -rf "${DATA:?}/aurorae/themes/CatppuccinMocha-Classic"
   # System Settings' own icon theme, Teal-Settings, and Plasma's, Teal-Shell
-  kwriteconfig6 --file systemsettingsrc --group Icons --key Theme --delete 2>/dev/null || true
-  kwriteconfig6 --file plasmashellrc --group Icons --key Theme --delete 2>/dev/null || true
+  if [[ $(kreadconfig6 --file systemsettingsrc --group Icons --key Theme) == Teal-Settings ]]; then
+    kwriteconfig6 --file systemsettingsrc --group Icons --key Theme --delete
+  fi
+  if [[ $(kreadconfig6 --file plasmashellrc --group Icons --key Theme) == Teal-Shell ]]; then
+    kwriteconfig6 --file plasmashellrc --group Icons --key Theme --delete
+  fi
   # the terminal's profile, if it is still ours
   if [ "$(kreadconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile 2>/dev/null)" = Lagoon.profile ]; then
     kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile --delete
@@ -129,9 +145,7 @@ remove_lagoon() {
     sed -i '/^# Lagoon: the tray keeps/{N;/\nTrayIconStyle=light$/d}' "$au_conf"
     [ -f "$au_state" ] && sed -i 's/-light\(-cb\)\?$/-blue\1/' "$au_state"
   fi
-  # the local copies of .desktop files Teal made to name its icons
-  # (grep fails when there are none, which must not stop the rest of the cleaning)
-  { grep -l '^X-Teal-Icon=true' "$DATA"/applications/*.desktop 2>/dev/null || true; } | xargs -r rm -f
+  note "Legacy install: keeping Teal because it may have been installed separately."
   # the lock screen's wallpaper, if it is still ours
   local lock=(--file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General)
   case $(kreadconfig6 "${lock[@]}" --key Image 2>/dev/null) in
@@ -193,17 +207,18 @@ remove_lagoon() {
       fi
     done < <(sed -n 's/^Path=//p' "$ini")
   done
-  rm -rf "$CONFIG/lagoon"
+  rm -f "$CONFIG/lagoon/kept" "$CONFIG/lagoon/klassyrc"
+  rmdir "$CONFIG/lagoon" 2>/dev/null || true
   rm -rf "$HOME/.cache/ksvg-elements" "$HOME"/.cache/plasma_theme_*.kcache "$HOME/.cache/icon-cache.kcache"
 }
 in_use=false
 for setting in "kdeglobals KDE LookAndFeelPackage" "plasmarc Theme name" "kdeglobals General ColorScheme" \
     "kdeglobals Icons Theme"; do
   set -- $setting
-  case $(kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null) in Lagoon|Teal) in_use=true ;; esac
+  case $(kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null) in Lagoon) in_use=true ;; esac
 done
 if $in_use; then step "Going back to Breeze Dark (your panels stay)" back_to_breeze; fi
-step "Removing Lagoon, Teal Pill and the Teal icons" remove_lagoon
+step "Removing legacy Lagoon and Teal Pill" remove_lagoon
 cat <<EOF
 
 Lagoon is removed. If Teal Pill was in a panel, remove its empty slot (right-click it,

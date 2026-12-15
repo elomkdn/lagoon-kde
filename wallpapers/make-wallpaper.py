@@ -84,7 +84,7 @@ def svg(w, h, logo_svg, with_logo=True):
         for i, t in enumerate(LAYERS):
             scale = 1 - i * 0.16
             rx, ry = 0.36 * w * scale, 0.52 * h * scale
-            outline = f' stroke="{mix(BASE, TEAL, 0.75)}" stroke-width="{s * 0.0012:.1f}"' if i == 0 else ""
+            outline = f' stroke="{mix(BASE, TEAL, 0.32 if BASE == "#000000" else 0.75)}" stroke-width="{s * 0.0012:.1f}"' if i == 0 else ""
             group.append(f'<path d="{wave(w, h, rx, ry, 0.6 * i + (0 if corner == "bl" else 1.3))}" '
                          f'fill="{mix(BASE, TEAL, t)}"{outline} filter="url(#paper)"/>')
         layers.append(f"<g{transform}>" + "".join(group) + "</g>")
@@ -130,6 +130,12 @@ def logo_only(logo_svg, bubbles=True):
 
 
 def main():
+    global BASE, MANTLE, CRUST, TEAL, LAYERS
+    if "--oled" in sys.argv:
+        BASE = MANTLE = CRUST = "#000000"
+        TEAL = "#64cabb"
+        LAYERS = [0.10, 0.16, 0.24, 0.36, 0.54]
+
     if "--logo-only" in sys.argv:
         Path(sys.argv[2]).write_text(logo_only(sys.argv[1], bubbles="--no-bubbles" not in sys.argv))
         return

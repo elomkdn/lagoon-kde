@@ -37,7 +37,8 @@ if (has("com.github.elomkdn.lagoon.title")) {
 }
 panel.addWidget("org.kde.plasma.appmenu")
 panel.addWidget("org.kde.plasma.panelspacer")
-if (has("com.github.elomkdn.tealpill")) {
+var hasPill = has("com.github.elomkdn.tealpill");
+if (hasPill) {
     var pill = panel.addWidget("com.github.elomkdn.tealpill")
     pill.currentConfigGroup = ["General"]
     pill.writeConfig("lookupArtistCredits", true)
@@ -48,7 +49,9 @@ panel.addWidget("org.kde.plasma.panelspacer")
 var tray = panel.addWidget("org.kde.plasma.systemtray")
 tray.currentConfigGroup = ["General"]
 // Teal Pill already shows what is playing
-tray.writeConfig("hiddenItems", "org.kde.plasma.mediacontroller")
+if (hasPill) {
+    tray.writeConfig("hiddenItems", "org.kde.plasma.mediacontroller")
+}
 tray.writeConfig("shownItems", "org.kde.plasma.bluetooth,org.kde.plasma.battery,org.kde.plasma.brightness,org.kde.plasma.networkmanagement,org.kde.plasma.volume")
 
 var clock = panel.addWidget("org.kde.plasma.digitalclock")

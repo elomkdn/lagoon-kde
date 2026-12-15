@@ -2,6 +2,7 @@
 // title is in the tooltip. With no active window (the desktop), it takes no room.
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
@@ -19,7 +20,8 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
     Plasmoid.status: shown !== "" ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
 
-    toolTipMainText: appName !== "" && windowTitle !== appName ? windowTitle : ""
+    // Keep the full name discoverable even when the panel is short of room.
+    toolTipMainText: windowTitle || shown
     toolTipSubText: ""
 
     // every window, on every desktop and screen: only the active one matters
@@ -52,11 +54,15 @@ PlasmoidItem {
 
     fullRepresentation: Item {
         readonly property real padding: Kirigami.Units.smallSpacing * 2
+        // Use logical pixels on the panel's screen, including scaled laptop displays.
+        readonly property real limit: Screen.width > 0
+            ? Math.min(Kirigami.Units.gridUnit * 14, Math.round(Screen.width * 0.13))
+            : Kirigami.Units.gridUnit * 14
         readonly property real wanted: root.shown !== ""
-            ? Math.min(label.implicitWidth, Kirigami.Units.gridUnit * 14) + padding * 2 : 0
+            ? Math.min(label.implicitWidth, limit) + padding * 2 : 0
 
         Layout.preferredWidth: wanted
-        Layout.minimumWidth: wanted
+        Layout.minimumWidth: Math.min(wanted, Kirigami.Units.gridUnit * 4)
         Layout.maximumWidth: wanted
         Layout.fillHeight: true
 

@@ -60,10 +60,26 @@ everything in one download.
 
 ## Install
 
+Run the installer as your regular user in a Plasma 6 terminal. Python 3 and
+`flock` (util-linux) are required. Close Spotify before applying its theme.
+For the full suite, keep `lagoon-kde`, `teal-icons`, `bowl` and `spicetify-teal`
+side by side or use an archive built with `./dist.sh --suite`.
+Teal Pill ships inside Lagoon.
+
+```sh
+./install.sh --check --suite
+./install.sh --suite --apply-layout --dock=72
+```
+
+This replaces the panels. To keep yours, use `--apply` and add the widgets
+manually. Sign out and back in to load the Qt and GTK modules. Restart Spotify
+to see the new colors. The regular install below needs no sibling repositories.
+
+
 1. Get the theme, either way:
 
    - **A clone of the repository**: the installer builds the theme first (under a minute),
-     with Python and librsvg alone, both there on CachyOS, and downloads the Teal icons. To
+     with Python and librsvg. It builds a local Teal checkout with Papirus when present, or downloads Teal. To
      update, `git pull` and run `./install.sh` again.
 
      ```sh
@@ -74,7 +90,7 @@ everything in one download.
 
    - **A release archive**: download `Lagoon.tar.gz` from the
      [releases](https://github.com/elomkdn/lagoon-kde/releases), extract it and run the
-     installer in it. The theme is already built: it installs offline, with nothing else.
+     installer in it. The theme is prebuilt and can be installed offline.
 
      ```sh
      tar -xzf Lagoon.tar.gz
@@ -85,7 +101,7 @@ everything in one download.
 2. Recommended, not required: [Kvantum](https://github.com/tsujan/Kvantum)
    (`sudo pacman -S kvantum`), the style engine that gives Qt apps the theme's look;
    without it, they keep Breeze in the theme's colors.
-3. At the end, the installer offers to apply Lagoon right away, and to replace your panels
+3. In a terminal, the installer offers to apply Lagoon right away, and to replace your panels
    with its top bar and dock. Or, later, pick **Lagoon** in *System Settings → Colors &
    Themes → Global Theme*. Tick
    *Desktop and window layout* to get the top bar and dock, or add them one at a time:
@@ -101,6 +117,12 @@ everything in one download.
 
 | Option | Effect |
 |---|---|
+| `--check` | Verify dependencies without installing. Add `--apply` to require a live Plasma session. |
+| `--suite` | Enable both Bowl and Spicetify Teal. |
+| `--bowl` | Install Bowl and add it to the new top bar, beside the system tray. |
+| `--spotify` | Use an initialized Spicetify setup. Detect Spotify in its configured location, /opt or spotify-launcher. |
+| `--compact` | Use a 30 px bar, short weekday and five columns in App Grid. |
+| `--dock=64`, `--dock=72`, `--dock=80` | Pick the dock height. The default is 80 logical pixels. |
 | `--klassy` | Klassy with Lagoon's configuration in place of yours, see [Rounded windows](#rounded-windows) |
 | `--no-klassy` | keeps the square decoration even if Klassy is installed |
 | `--firefox` | Firefox's window buttons as the theme's red, yellow and green dots (restart Firefox) |
@@ -110,17 +132,32 @@ everything in one download.
 | `--no-apply` | installs only, without asking: your icons, colors and panels stay as they are |
 | `--uninstall` | the same as `./uninstall.sh` |
 
+The layout options affect new panels. To change them on an existing desktop,
+apply the layout again or add panels from the updated templates. With `--no-apply`
+only the assets are copied. Run the installer again with your selected options and
+`--apply` to enable GTK, Kvantum, Spicetify and other integrations.
+
+Choose **Lagoon OLED** in the wallpaper settings for a black center and muted
+teal waves. The original Lagoon and Lagoon Waves remain available.
+
 ## Uninstall
 
 ```sh
 ./uninstall.sh
 ```
 
-It removes Lagoon, Teal Pill and the Teal icons, and the settings the installer made: the
-GTK theme and its window-buttons module, the Qt plugin for the Places panel, Flatpak apps' access to it, Kvantum's and Klassy's configurations (the ones you
-had before come back) and Lagoon's Klassy preset, the terminal's profile, Cachy-Update's tray style, Firefox's dots. Catppuccin's cursors (as they come) and window decoration stay if you
-had them before Lagoon. If Lagoon is in use, Plasma first goes back to Breeze Dark; your
-panels stay.
+The installer saves previous assets and affected settings under
+`$XDG_STATE_HOME/lagoon` (normally `~/.local/state/lagoon`). Keep this directory
+until uninstall. If activation fails, the installer rolls back that attempt.
+During removal, files that still match the installation revert to the saved
+version. Later changes to shared configuration files are merged by key where
+possible. Edited assets are kept under `recovered/`.
+
+If Lagoon replaced your panels and its layout is still present, removal can
+briefly restart Plasma Shell to restore the previous layout. A modified Lagoon
+layout is saved in `last-layout.conf`. Sign out and back in after removal.
+Legacy installations with only a `lagoon/kept` marker use the older cleanup
+and leave independent Teal icons alone.
 
 ## Teal Pill
 
@@ -159,12 +196,11 @@ The recommended decoration is [Klassy](https://github.com/paulmcauley/klassy), f
 AUR (`paru -S klassy`): KWin then rounds the whole window, blur included. A ready-made
 Klassy configuration is included (`extras/klassy/klassyrc`): 15 px corners, matching
 GTK windows and Plasma popups, the same red, yellow and green buttons (keep-above, off
-until it is on, then mauve), a title bar as translucent as Qt windows (80 %), a faint
+until it is on, then mauve), a title bar at 80 % opacity when active and 88 % when inactive, a faint
 outline, and a deeper shadow on the active window.
 
 When Klassy is installed, the installer selects it as it applies Lagoon. A Klassy
-configuration of your own is kept; to take Lagoon's instead (yours is kept as
-`klassyrc.bak`):
+configuration of your own is kept; to take Lagoon's instead (yours is saved in the installation journal):
 
 ```sh
 ./install.sh --klassy

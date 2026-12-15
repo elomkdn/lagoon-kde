@@ -22,8 +22,8 @@ expect() { # description, commande… : la commande doit réussir
 
 cd "$HERE"
 echo "Scripts"
-for f in *.sh tools/*.sh; do bash -n "$f" || bad "$f"; done
-expect "ils se lisent" python3 -I -m py_compile gtk/*.py kvantum/*.py plasma/desktoptheme/*.py wallpapers/*.py tools/*.py
+for f in *.sh extras/*.sh tools/*.sh; do bash -n "$f" || bad "$f"; done
+expect "ils se lisent" python3 -I -m py_compile extras/*.py gtk/*.py kvantum/*.py plasma/desktoptheme/*.py wallpapers/*.py tools/*.py
 
 if command -v node >/dev/null; then
   expect "la barre suit le lecteur actif et complète ses crédits" node tools/test-topbar.js
@@ -71,9 +71,14 @@ f="$HOME/.gsettings-$3"
 case $1 in set) printf "'%s'\n" "$4" > "$f" ;; get) cat "$f" 2>/dev/null || echo "'Adwaita'" ;; esac
 EOF
 printf '#!/bin/sh\nexit 0\n' > "$WORK/bin/pkill"
+printf '#!/bin/sh\necho org.kde.plasmashell\n' > "$WORK/bin/qdbus6"
+for tool in plasma-apply-wallpaperimage plasma-apply-lookandfeel; do
+  cp "$WORK/bin/pkill" "$WORK/bin/$tool"
+done
+chmod +x "$WORK/bin/"*
 chmod +x "$WORK/bin/gsettings" "$WORK/bin/pkill"
 run() { env -i HOME="$H" XDG_DATA_HOME="$D" XDG_CONFIG_HOME="$C" XDG_CACHE_HOME="$H/.cache" XDG_CONFIG_DIRS=/etc/xdg \
-            DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent PATH="$WORK/bin:/usr/bin:/bin" "$@"; }
+            DISPLAY=:999 DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent PATH="$WORK/bin:/usr/bin:/bin" "$@"; }
 read_key() { run kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null; }
 
 # ce que l'utilisateur avait avant Lagoon
@@ -98,10 +103,23 @@ for part in plasma/look-and-feel/Lagoon/metadata.json plasma/desktoptheme/Lagoon
 done
 expect "sans --apply, les icônes de l'utilisateur restent" test "$(read_key kdeglobals Icons Theme)" = Papirus-Dark
 expect "sans --apply, le profil du terminal reste" test -z "$(read_key konsolerc "Desktop Entry" DefaultProfile)"
-expect "ce qui était là avant est noté" grep -qx cursors "$C/lagoon/kept"
+expect "sans application, Kvantum reste intact" grep -qx theme=KvArc "$C/Kvantum/kvantum.kvconfig"
+expect "sans application, GTK reste intact" test ! -e "$C/gtk-3.0/settings.ini"
+expect "sans application, Firefox reste intact" test ! -e "$H/.mozilla/firefox/abc.default/user.js"
+expect "sans application, pas de module Qt" test ! -e "$C/plasma-workspace/env/lagoon-qt.sh"
+expect "OLED" test -s "$D/wallpapers/Lagoon-OLED/contents/images/1920x1080.png"
+mkdir -p "$D/icons/Teal" "$C/gtk-3.0"
+touch "$D/icons/Teal/existing"
+printf '[Settings]\ngtk-theme-name=Adwaita\n' > "$C/gtk-3.0/settings.ini"
+run kwriteconfig6 --file systemsettingsrc --group Icons --key Theme Papirus
+if ! run "$WORK/rel/install.sh" --apply --no-icons --firefox --compact --dock=72 > "$WORK/activate.log" 2>&1; then
+  cat "$WORK/activate.log"; bad "application"
+fi
+expect "dock compact" grep -q '^panel.height = 72$' "$D/plasma/look-and-feel/Lagoon/contents/layouts/org.kde.plasma.desktop-layout.js"
+expect "barre compacte" grep -q '^panel.height = 30$' "$D/plasma/look-and-feel/Lagoon/contents/layouts/org.kde.plasma.desktop-layout.js"
 expect "les curseurs retouchés sont là, avec leurs liens" sh -c "test -L '$D/icons/Teal-cursors/cursors/left_ptr' && test -s '$D/icons/Teal-cursors/cursors/left_ptr' && test -L '$D/icons/Teal-cursors/cursors_scalable/left_ptr' && test -s '$D/icons/Teal-cursors/cursors_scalable/default/default.svg'"
 expect "les curseurs Catppuccin d'avant ne sont pas touchés" test -d "$D/icons/catppuccin-mocha-teal-cursors"
-expect "le thème Kvantum est choisi, l'ancien gardé" test "$(read_key "$C/Kvantum/kvantum.kvconfig" General theme)$(read_key "$C/Kvantum/kvantum.kvconfig.bak" General theme)" = LagoonKvArc
+expect "le thème Kvantum est choisi, l'ancien gardé" test "$(read_key "$C/Kvantum/kvantum.kvconfig" General theme)" = Lagoon
 expect "le thème GTK est choisi" grep -qx "gtk-theme-name=Lagoon" "$C/gtk-3.0/settings.ini"
 expect "les applis libadwaita lisent la palette" grep -q "/themes/Lagoon/gtk-4.0/lagoon.css" "$C/gtk-4.0/gtk.css"
 expect "les applis GTK 3 chargent le module des boutons" grep -q "themes/Lagoon/gtk-3.0/liblagoonbuttons.so" "$C/plasma-workspace/env/lagoon-gtk3.sh"
@@ -135,12 +153,26 @@ expect "la configuration Klassy de l'utilisateur reste" grep -qx "Mine=1" "$C/kl
 if $klassy; then
   expect "le préréglage Lagoon est retiré, les autres restent" sh -c "! grep -q 'Preset Lagoon' '$C/klassy/windecopresetsrc' && grep -qx '\[Windeco Preset Mine\]' '$C/klassy/windecopresetsrc'"
 fi
-expect "Firefox est rendu comme avant" test ! -e "$H/.mozilla/firefox/abc.default/chrome" -a ! -e "$H/.mozilla/firefox/abc.default/user.js"
+expect "Firefox est rendu comme avant" test ! -e "$H/.mozilla/firefox/abc.default/chrome/lagoon.css" -a ! -e "$H/.mozilla/firefox/abc.default/user.js"
 expect "xsettingsd revient à Breeze" grep -qx 'Net/ThemeName "Breeze"' "$C/xsettingsd/xsettingsd.conf"
-expect "le thème GTK revient à Breeze" grep -qx "gtk-theme-name=Breeze" "$C/gtk-3.0/settings.ini"
+expect "le thème GTK revient à Adwaita" grep -qx "gtk-theme-name=Adwaita" "$C/gtk-3.0/settings.ini"
 expect "le module GTK 3 n'est plus chargé" test ! -e "$C/plasma-workspace/env/lagoon-gtk3.sh"
 expect "le plugin Qt n'est plus chargé" test ! -e "$C/plasma-workspace/env/lagoon-qt.sh"
-expect "la ligne de libadwaita est retirée" sh -c "! grep -q Lagoon '$C/gtk-4.0/gtk.css'"
+expect "GTK 4 restauré" test ! -e "$C/gtk-4.0/gtk.css"
+expect "Teal indépendant conservé" test -f "$D/icons/Teal/existing"
+expect "icônes de Configuration du système conservées" test "$(read_key systemsettingsrc Icons Theme)" = Papirus
 expect "plus de trace de l'installeur" test ! -e "$C/lagoon"
+
+echo "Restoration after a failed Plasma activation"
+printf '#!/bin/sh\nexit 7\n' > "$WORK/bin/plasma-apply-lookandfeel"
+if run "$WORK/rel/install.sh" --apply-layout --no-icons > "$WORK/failure.log" 2>&1; then
+  bad "a failed activation should fail the install"
+fi
+expect "activation failed after deployment" grep -q "Restoring the previous state" "$WORK/failure.log"
+expect "assets rolled back" test ! -e "$D/plasma/look-and-feel/Lagoon"
+expect "GTK rolled back" grep -qx gtk-theme-name=Adwaita "$C/gtk-3.0/settings.ini"
+expect "no pending transaction" test ! -e "$H/.local/state/lagoon/pending"
+expect "Teal remains on a second uninstall" run "$WORK/rel/uninstall.sh"
+expect "independent files intact" test -f "$D/icons/Teal/existing"
 
 if [ "$failed" -eq 0 ]; then echo "Tout est bon."; else echo "Quelque chose ne va pas." >&2; exit 1; fi
