@@ -58,8 +58,11 @@ PlasmoidItem {
         readonly property real limit: Screen.width > 0
             ? Math.min(Kirigami.Units.gridUnit * 14, Math.round(Screen.width * 0.13))
             : Kirigami.Units.gridUnit * 14
+        // The panel rounds the width it keeps: leave a pixel so a name that fits is
+        // never elided for the lack of a fraction of one.
+        readonly property real contentWidth: Math.min(Math.ceil(label.implicitWidth) + 1, limit)
         readonly property real wanted: root.shown !== ""
-            ? Math.min(label.implicitWidth, limit) + padding * 2 : 0
+            ? contentWidth + Math.ceil(padding * 2) : 0
 
         Layout.preferredWidth: wanted
         Layout.minimumWidth: Math.min(wanted, Kirigami.Units.gridUnit * 4)
