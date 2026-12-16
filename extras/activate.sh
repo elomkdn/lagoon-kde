@@ -239,10 +239,26 @@ set_update_tray() {
   return 0
 }
 
+set_onlyoffice() {
+  # ONLYOFFICE draws its own title bar unless its QSettings file asks for the system one.
+  command -v onlyoffice-desktopeditors >/dev/null || [ -f "$CONFIG/onlyoffice/DesktopEditors.conf" ] || return 0
+  local conf=$CONFIG/onlyoffice/DesktopEditors.conf
+  mkdir -p "$(dirname "$conf")"
+  touch "$conf"
+  if grep -q '^titlebar=' "$conf"; then
+    sed -i 's/^titlebar=.*/titlebar=system/' "$conf"
+  elif grep -q '^\[General\]$' "$conf"; then
+    sed -i '/^\[General\]$/a titlebar=system' "$conf"
+  else
+    printf '[General]\ntitlebar=system\n' >> "$conf"
+  fi
+}
+
 apply_lagoon() {
   set_lock_screen
   set_konsole
   set_update_tray
+  set_onlyoffice
   # from a neutral folder: given a name that is also a folder where it runs (the release
   # archive's "Lagoon", for ./Lagoon/install.sh), Plasma would take that folder for the theme
   if [ "$layout" = yes ]; then

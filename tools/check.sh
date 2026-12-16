@@ -89,6 +89,8 @@ printf '[Windeco Preset Mine]\nWindowCornerRadius=3\n' > "$C/klassy/windecoprese
 printf 'Net/ThemeName "Breeze"\nNet/IconThemeName "x"\n' > "$C/xsettingsd/xsettingsd.conf"
 printf '[Context]\nfilesystems=~/Games;xdg-data/themes:ro;\n' > "$D/flatpak/overrides/global"
 printf '[Profile0]\nPath=abc.default\nIsRelative=1\n' > "$H/.mozilla/firefox/profiles.ini"
+mkdir -p "$C/onlyoffice"
+printf '[General]\nappdata=@ByteArray(abc)\ntitlebar=custom\n' > "$C/onlyoffice/DesktopEditors.conf"
 
 # depuis le dossier parent, où « Lagoon » pourrait être pris pour le thème (voir install.sh)
 if (cd "$WORK" && run ./rel/install.sh --no-apply --no-icons --firefox) > "$WORK/install.log" 2>&1; then
@@ -126,6 +128,8 @@ expect "les applis GTK 3 chargent le module des boutons" grep -q "themes/Lagoon/
 expect "le module GTK 3 sait demander le flou" grep -q ext_background_effect_manager_v1 "$D/themes/Lagoon/gtk-3.0/liblagoonbuttons.so"
 expect "les applis Qt chargent le plugin du panneau Emplacements" grep -q "themes/Lagoon/qt6" "$C/plasma-workspace/env/lagoon-qt.sh"
 expect "Firefox lit les pastilles" grep -q "// Lagoon" "$H/.mozilla/firefox/abc.default/user.js"
+expect "ONLYOFFICE utilise la barre de titre du système" grep -qx "titlebar=system" "$C/onlyoffice/DesktopEditors.conf"
+expect "le reste de la configuration ONLYOFFICE reste" grep -qx "appdata=@ByteArray(abc)" "$C/onlyoffice/DesktopEditors.conf"
 expect "la configuration Klassy de l'utilisateur reste" grep -qx "Mine=1" "$C/klassy/klassyrc"
 klassy=false
 ls /usr/lib*/qt6/plugins/org.kde.kdecoration3/org.kde.klassy.so >/dev/null 2>&1 && command -v klassy-settings >/dev/null && klassy=true
@@ -159,6 +163,8 @@ expect "le thème GTK revient à Adwaita" grep -qx "gtk-theme-name=Adwaita" "$C/
 expect "le module GTK 3 n'est plus chargé" test ! -e "$C/plasma-workspace/env/lagoon-gtk3.sh"
 expect "le plugin Qt n'est plus chargé" test ! -e "$C/plasma-workspace/env/lagoon-qt.sh"
 expect "GTK 4 restauré" test ! -e "$C/gtk-4.0/gtk.css"
+expect "la barre de titre d'ONLYOFFICE revient comme avant" grep -qx "titlebar=custom" "$C/onlyoffice/DesktopEditors.conf"
+expect "le reste de la configuration ONLYOFFICE reste" grep -qx "appdata=@ByteArray(abc)" "$C/onlyoffice/DesktopEditors.conf"
 expect "Teal indépendant conservé" test -f "$D/icons/Teal/existing"
 expect "icônes de Configuration du système conservées" test "$(read_key systemsettingsrc Icons Theme)" = Papirus
 expect "plus de trace de l'installeur" test ! -e "$C/lagoon"

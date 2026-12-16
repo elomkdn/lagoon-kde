@@ -73,6 +73,7 @@ def config_files(spotify, firefox):
         "Kvantum/kvantum.kvconfig", "klassy/klassyrc", "klassy/windecopresetsrc",
         "gtk-3.0/settings.ini", "gtk-4.0/settings.ini", "gtk-4.0/gtk.css",
         "xsettingsd/xsettingsd.conf", "arch-update/arch-update.conf",
+        "onlyoffice/DesktopEditors.conf",
         "plasma-workspace/env/lagoon-gtk3.sh", "plasma-workspace/env/lagoon-qt.sh",
     ):
         yield CONFIG / name
