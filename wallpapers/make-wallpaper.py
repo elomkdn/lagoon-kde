@@ -4,8 +4,9 @@ découpé dans deux coins opposés, aux couleurs Catppuccin Mocha.
 
 Image vectorielle générée pour n'importe quelle taille, puis rendue en PNG.
 
-usage : make-wallpaper.py <logo.svg> <sortie.png> <largeur> <hauteur> [--no-logo]
+usage : make-wallpaper.py <logo.svg> <sortie.png> <largeur> <hauteur> [--no-logo] [--oled]
         make-wallpaper.py <logo.svg> <sortie.svg> --logo-only [--no-bubbles]
+  --oled      : fond noir et vagues plus sombres
   --no-logo   : sans le logo (fond du splash, qui affiche le sien)
   --logo-only : le logo seul, en SVG (pour le splash)
   --no-bubbles : le C sans ses trois bulles (le splash les anime)
@@ -17,11 +18,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-CRUST, MANTLE, BASE, TEAL = "#11111b", "#181825", "#1e1e2e", "#94e2d5"
+BASE, TEAL = "#1e1e2e", "#94e2d5"
 # taille du logo : côté de son carré, en part du petit côté de l'écran
 LOGO_SCALE = 0.26
 # vagues, de la plus grande (sombre) à la plus petite (claire) : part de teal mêlé au fond
-LAYERS = [0.16, 0.28, 0.42, 0.60, 0.88]
+LAYERS = [0.10, 0.21, 0.36, 0.56, 0.82]
+SHADOW_BLUR = 0.006
 
 
 def mix(a, b, t):
@@ -84,7 +86,7 @@ def svg(w, h, logo_svg, with_logo=True):
         for i, t in enumerate(LAYERS):
             scale = 1 - i * 0.16
             rx, ry = 0.36 * w * scale, 0.52 * h * scale
-            outline = f' stroke="{mix(BASE, TEAL, 0.32 if BASE == "#000000" else 0.75)}" stroke-width="{s * 0.0012:.1f}"' if i == 0 else ""
+            outline = f' stroke="{mix(BASE, TEAL, 0.32)}" stroke-width="{s * 0.0012:.1f}"' if i == 0 else ""
             group.append(f'<path d="{wave(w, h, rx, ry, 0.6 * i + (0 if corner == "bl" else 1.3))}" '
                          f'fill="{mix(BASE, TEAL, t)}"{outline} filter="url(#paper)"/>')
         layers.append(f"<g{transform}>" + "".join(group) + "</g>")
@@ -108,14 +110,11 @@ def draw_logo(logo_svg, w, h, s):
 def document(w, h, s, layers, logo):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
 <defs>
-  <radialGradient id="bg" cx="{w * 0.5}" cy="{h * 0.48}" r="{max(w, h) * 0.75}" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="{BASE}"/><stop offset="0.6" stop-color="{MANTLE}"/><stop offset="1" stop-color="{CRUST}"/>
-  </radialGradient>
   <filter id="paper" x="-20%" y="-20%" width="140%" height="140%">
-    <feDropShadow dx="0" dy="0" stdDeviation="{s * 0.012:.1f}" flood-color="#000000" flood-opacity="0.45"/>
+    <feDropShadow dx="0" dy="0" stdDeviation="{s * SHADOW_BLUR:.1f}" flood-color="#000000" flood-opacity="0.45"/>
   </filter>
 </defs>
-<rect width="{w}" height="{h}" fill="url(#bg)"/>
+<rect width="{w}" height="{h}" fill="{BASE}"/>
 {"".join(layers)}
 {logo}
 </svg>'''
@@ -130,11 +129,12 @@ def logo_only(logo_svg, bubbles=True):
 
 
 def main():
-    global BASE, MANTLE, CRUST, TEAL, LAYERS
+    global BASE, TEAL, LAYERS, SHADOW_BLUR
     if "--oled" in sys.argv:
-        BASE = MANTLE = CRUST = "#000000"
+        BASE = "#000000"
         TEAL = "#64cabb"
         LAYERS = [0.10, 0.16, 0.24, 0.36, 0.54]
+        SHADOW_BLUR = 0.012
 
     if "--logo-only" in sys.argv:
         Path(sys.argv[2]).write_text(logo_only(sys.argv[1], bubbles="--no-bubbles" not in sys.argv))
